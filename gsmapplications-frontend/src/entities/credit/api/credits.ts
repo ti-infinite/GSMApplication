@@ -1,7 +1,7 @@
 import { creditsFetch, creditsQuery, creditsUrl, parseCredits } from '@/shared/lib/ihCredits'
 import type {
-  AuditEvent, Credit, CreditFilters, CreditList, CreditUpdate, DocFormat, DocVariant, EmailLanguage, EmailLog, EmailSettings, PoCost,
-  SendCreditBody, SendResult,
+  AuditEvent, Credit, CreditFilters, CreditList, CreditPhoto, CreditUpdate, DocFormat, DocVariant, EmailLanguage, EmailLog, EmailSettings,
+  PoCost, SendCreditBody, SendResult,
 } from '../model/types'
 
 // ih-credits (see shared/lib/ihCredits):
@@ -67,6 +67,13 @@ export function creditEmailPreviewUrl(id: number, language: EmailLanguage, messa
   return creditsUrl(`/credits/${id}/email-preview?${q.toString()}`)
 }
 
-export function creditPhotoUrl(creditId: number, filename: string): string {
-  return creditsUrl(`/photos/${creditId}/${encodeURIComponent(filename)}`)
+/** Image source for a photo: the `url` the API returns (presigned S3, or its own route for rows
+ *  not yet migrated), falling back to the legacy route for payloads from older backends. */
+export function photoSrc(photo: Pick<CreditPhoto, 'filename' | 'url'>, legacyPath: string): string {
+  if (photo.url) return /^https?:\/\//.test(photo.url) ? photo.url : creditsUrl(photo.url)
+  return creditsUrl(legacyPath)
+}
+
+export function creditPhotoUrl(creditId: number, photo: Pick<CreditPhoto, 'filename' | 'url'>): string {
+  return photoSrc(photo, `/photos/${creditId}/${encodeURIComponent(photo.filename)}`)
 }

@@ -122,7 +122,7 @@ export function PreAlertDetail({ id }: { id: number }) {
 
       <Card>
         <CardHeader><CardTitle>{t('credits.photos.title')}</CardTitle></CardHeader>
-        <CardContent><CreditPhotoGallery photos={prealert.photos} urlFor={(p) => prealertPhotoUrl(prealert.id, p.filename)} /></CardContent>
+        <CardContent><CreditPhotoGallery photos={prealert.photos} urlFor={(p) => prealertPhotoUrl(prealert.id, p)} /></CardContent>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">

@@ -56,10 +56,16 @@ export interface CreditPhoto {
   id: number
   slot: PhotoSlot
   filename: string
+  /** Where to load it from (files in S3): a presigned S3 URL (absolute, 15 min) or the API's
+   *  own route for photos not yet migrated (relative; goes through /ih-api with the cookie). */
+  url?: string | null
+  sha256?: string | null
 }
 
 export interface CreditSummary {
   id: number
+  /** Human id used in S3 keys, e-mail subjects and the ERP register: IHC-000123. */
+  public_id?: string | null
   supplier_type: SupplierType
   company_name: string
   report_date: string

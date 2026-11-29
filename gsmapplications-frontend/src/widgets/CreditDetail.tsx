@@ -165,7 +165,7 @@ export function CreditDetail({ id }: { id: number }) {
 
       <Card>
         <CardHeader><CardTitle>{t('credits.photos.title')}</CardTitle></CardHeader>
-        <CardContent><CreditPhotoGallery photos={credit.photos} urlFor={(p) => creditPhotoUrl(credit.id, p.filename)} /></CardContent>
+        <CardContent><CreditPhotoGallery photos={credit.photos} urlFor={(p) => creditPhotoUrl(credit.id, p)} /></CardContent>
       </Card>
 
       <Card>

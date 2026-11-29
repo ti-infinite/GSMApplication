@@ -1,4 +1,5 @@
-import type { AuditEvent, EmailLog } from '@/entities/credit'
+import type { AuditEvent, CreditPhoto, EmailLog } from '@/entities/credit'
+import { photoSrc } from '@/entities/credit'
 import { creditsFetch, creditsQuery, creditsUrl, parseCredits } from '@/shared/lib/ihCredits'
 import type { PreAlert, PreAlertFilters, PreAlertList, PreAlertSendResult } from '../model/types'
 
@@ -36,8 +37,8 @@ export const prealertsApi = {
   },
 }
 
-export function prealertPhotoUrl(prealertId: number, filename: string): string {
-  return creditsUrl(`/prealert-photos/${prealertId}/${encodeURIComponent(filename)}`)
+export function prealertPhotoUrl(prealertId: number, photo: Pick<CreditPhoto, 'filename' | 'url'>): string {
+  return photoSrc(photo, `/prealert-photos/${prealertId}/${encodeURIComponent(photo.filename)}`)
 }
 
 export function prealertEmailPreviewUrl(prealertId: number): string {

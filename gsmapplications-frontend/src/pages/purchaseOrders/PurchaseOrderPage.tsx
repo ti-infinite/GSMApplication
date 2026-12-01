@@ -14,14 +14,17 @@ const envelope = (data: unknown[]) => ({ success: 'true', message: '', data, tra
 const searchMissingTrx: Fetcher = async (_process, params) => {
   const res = await getTransaction({ trxDocument: params.TrxDocument ?? '' })
   const trx = (res.data as TrxResponseDTOListApiResponse | undefined)?.data?.[0]
-  const data = (trx?.trxProducts ?? []).map(p => ({
-    idVariety:   p.idVariety ?? 0,
-    varietyName: p.varietyName ?? '',
-    sku:         p.sku ?? '',
-    qty:         p.qty ?? '',
-    ...pivotAttributes(p.trxProductAttributes),
-    measurementUnit: p.measurementUnit ?? '',
-  }))
+  // A Requerimiento line with qty=0 is a real record
+  const data = (trx?.trxProducts ?? [])
+    .filter(p => Number(p.qty ?? 0) !== 0)
+    .map(p => ({
+      idVariety:   p.idVariety ?? 0,
+      varietyName: p.varietyName ?? '',
+      sku:         p.sku ?? '',
+      qty:         p.qty ?? '',
+      ...pivotAttributes(p.trxProductAttributes),
+      measurementUnit: p.measurementUnit ?? '',
+    }))
   return envelope(data)
 }
 

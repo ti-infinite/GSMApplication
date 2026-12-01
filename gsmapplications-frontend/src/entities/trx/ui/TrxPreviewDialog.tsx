@@ -1,12 +1,13 @@
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Download } from 'lucide-react'
+import { FileText, FileSpreadsheet } from 'lucide-react'
 import { Dialog, DialogContent } from '@/shared/ui/dialog'
 import { Button } from '@/shared/ui/button'
 import { useTenant } from '@/app/providers/TenantProvider'
 import type { TrxResponseDTO } from '@/shared/api/operations/model'
 import { pivotAttributes } from '../model/attributes'
 import { formatMoney } from '../model/money'
+import { downloadTrxPreviewXlsx } from '../model/exportXlsx'
 
 // Solo la fecha (sin hora) en la zona horaria LOCAL — trxDate llega en ISO/UTC.
 export const dateOnly = (iso?: string) => (iso ? new Date(iso).toLocaleDateString() : '')
@@ -14,8 +15,19 @@ export const dateOnly = (iso?: string) => (iso ? new Date(iso).toLocaleDateStrin
 const titleCase = (s: string) => s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()).trim()
 
 const MONEY_ATTR_KEYS = new Set(['price', 'unitPrice', 'productTotal', 'priceQty'])
-const formatAttrValue = (key: string, value: string) =>
-  MONEY_ATTR_KEYS.has(key) && value !== '' && !Number.isNaN(Number(value)) ? formatMoney(Number(value)) : value
+// Non-money numeric attributes (remainingFarm, originalQty, consumption, …) are quantities
+// of the SAME product, so they share its measurementUnit — same suffix the qty column gets.
+const formatAttrValue = (key: string, value: string, unit?: string | null) => {
+  if (value === '' || Number.isNaN(Number(value))) return value
+  if (MONEY_ATTR_KEYS.has(key)) return formatMoney(Number(value))
+  return unit ? `${value} ${unit}` : value
+}
+// For Excel: a real number when the value is numeric (so the sheet can sort/sum it),
+// left as text otherwise — display ($ / unit) comes from the column's own numFmt instead.
+const excelAttrValue = (value: string): string | number => {
+  const num = Number(value)
+  return value !== '' && !Number.isNaN(num) ? num : value
+}
 
 export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, documentTypeName }: {
   trx: TrxResponseDTO | null; onClose: () => void
@@ -32,11 +44,44 @@ export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, doc
       ? { key: k, label: t('supplier'), value: supplierName(v) || v }
       : { key: k, label: translateKey(k), value: v })
   const products = (trx.trxProducts ?? []).map(p => ({
-    name:  p.varietyName ?? p.sku ?? '—',
-    qty:   p.qty != null ? `${p.qty}${p.measurementUnit ? ' ' + p.measurementUnit : ''}` : '',
-    attrs: pivotAttributes(p.trxProductAttributes),
+    name:   p.varietyName ?? p.sku ?? '—',
+    qty:    p.qty != null ? `${p.qty}${p.measurementUnit ? ' ' + p.measurementUnit : ''}` : '',
+    qtyRaw: p.qty ?? null,
+    unit:   p.measurementUnit ?? '',
+    attrs:  pivotAttributes(p.trxProductAttributes),
   }))
   const columnKeys = Array.from(new Set(products.flatMap(p => Object.keys(p.attrs))))
+
+  const handleDownloadExcel = () => {
+    void downloadTrxPreviewXlsx({
+      title: documentTypeName,
+      fileName: `${trx.trxDocument || 'documento'}.xlsx`,
+      meta: [
+        { label: t('document'), value: trx.trxDocument ?? '' },
+        { label: t('date'), value: dateOnly(trx.trxDate) || '' },
+        { label: t('location'), value: locationName(trx.location) || '' },
+        { label: t('status'), value: trx.status ?? '' },
+      ],
+      attrs: headerAttrs.map(a => ({ label: a.label, value: a.value })),
+      columns: [
+        { key: 'variety', label: t('variety') },
+        // No numFmt here: optional "#" decimal placeholders ("#,##0.##") leave a dangling
+        // "." on whole numbers in some renderers — General format shows 10/0/5.25 as-is.
+        { key: 'qty', label: t('qty') },
+        ...columnKeys.map(k => ({
+          key: k, label: translateKey(k),
+          numFmt: MONEY_ATTR_KEYS.has(k) ? '"$"#,##0.00' : undefined,
+        })),
+      ],
+      // Real numbers here, no unit suffix — "10 kg" as text blocks sorting/sums in Excel.
+      // The $/decimals come from each column's numFmt, not from pre-formatting the value.
+      rows: products.map(p => ({
+        variety: p.name,
+        qty: p.qtyRaw ?? '—',
+        ...Object.fromEntries(columnKeys.map(k => [k, p.attrs[k] ? excelAttrValue(p.attrs[k]) : '—'])),
+      })),
+    })
+  }
 
   // Document body (fuera del Dialog/Portal de Radix)
   // que es la que efectivamente se imprime — ver comentario en @media print más abajo.
@@ -69,7 +114,7 @@ export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, doc
       <div className="rpt-body">
         {headerAttrs.length > 0 && (
           <>
-            <p className="rpt-section">{t('details')}</p>
+            <div className="rpt-section-row"><p className="rpt-section">{t('details')}</p></div>
             <div className="rpt-attrs">
               {headerAttrs.map(a => (
                 <div key={a.key} className="rpt-attr">
@@ -81,7 +126,12 @@ export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, doc
           </>
         )}
 
-        <p className="rpt-section">{t('lines')}</p>
+        <div className="rpt-section-row">
+          <div className="rpt-section-title">
+            <p className="rpt-section">{t('lines')}</p>
+            <span className="rpt-count">{products.length}</span>
+          </div>
+        </div>
         {products.length === 0 ? (
           <p className="rpt-empty">{t('noResults')}</p>
         ) : (
@@ -98,7 +148,7 @@ export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, doc
                 <tr key={i}>
                   <td className="rpt-name">{p.name}</td>
                   <td className="num">{p.qty || '—'}</td>
-                  {columnKeys.map(k => <td key={k} className="num">{p.attrs[k] ? formatAttrValue(k, p.attrs[k]) : '—'}</td>)}
+                  {columnKeys.map(k => <td key={k} className="num">{p.attrs[k] ? formatAttrValue(k, p.attrs[k], p.unit) : '—'}</td>)}
                 </tr>
               ))}
             </tbody>
@@ -118,8 +168,11 @@ export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, doc
       <DialogContent className="max-w-3xl overflow-hidden p-0 print:hidden">
         <div className="max-h-[85vh] overflow-y-auto">{docBody}</div>
         <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
+          <Button variant="outline" size="sm" className="gap-2" onClick={handleDownloadExcel}>
+            <FileSpreadsheet className="h-4 w-4" /> {t('downloadExcel')}
+          </Button>
           <Button variant="outline" size="sm" className="gap-2" onClick={() => window.print()}>
-            <Download className="h-4 w-4" /> {t('download')}
+            <FileText className="h-4 w-4" /> {t('downloadPdf')}
           </Button>
         </div>
       </DialogContent>
@@ -145,7 +198,10 @@ export function TrxPreviewDialog({ trx, onClose, locationName, supplierName, doc
         .rpt-meta-k { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted-foreground); }
         .rpt-meta-v { font-size: 13px; font-weight: 700; color: var(--primary); }
         .rpt-body { padding: 20px 24px; }
-        .rpt-section { margin: 0 0 10px; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--primary); border-bottom: 1.5px solid var(--primary); padding-bottom: 5px; }
+        .rpt-section { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--primary); }
+        .rpt-section-row { margin: 0 0 10px; border-bottom: 1.5px solid var(--primary); padding-bottom: 5px; }
+        .rpt-section-title { display: flex; align-items: center; gap: 6px; }
+        .rpt-count { display: flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--primary); color: var(--primary-foreground); font-size: 10px; font-weight: 700; }
         .rpt-attrs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
         .rpt-attr { background: color-mix(in oklch, var(--primary) 12%, var(--card)); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; display: flex; flex-direction: column; gap: 1px; }
         .rpt-attr-v { font-size: 12px; font-weight: 700; color: var(--primary); }

@@ -38,14 +38,15 @@ const withVariety = (columns: TrxField[]): TrxField[] =>
 const withValidations = (columns: TrxField[], validations?: FrontConfig['validations']): TrxField[] => {
   if (!validations) return columns
   return columns.map(c => {
-    // addButton has no selectorValue but guards the row's qty, so it inherits qty's sign/negate.
+    // addButton has no selectorValue but guards the row's qty, so it inherits qty's sign/negate/allowZeroQty.
     const key = keyOf(c) ?? (c.button === 'addButton' ? 'qty' : undefined)
     if (!key) return c
-    const sign     = c.sign     || key === validations.sign
-    const negate   = c.negate   || key === validations.negate
-    const required = c.required || (!!keyOf(c) && !!validations.required?.includes(key))
-    if (sign === !!c.sign && negate === !!c.negate && required === !!c.required) return c
-    return { ...c, sign: sign || undefined, negate: negate || undefined, required: required || undefined }
+    const sign         = c.sign         || key === validations.sign
+    const negate       = c.negate       || key === validations.negate
+    const required     = c.required     || (!!keyOf(c) && !!validations.required?.includes(key))
+    const allowZeroQty = c.allowZeroQty || (key === 'qty' && !!validations.allowZeroQty)
+    if (sign === !!c.sign && negate === !!c.negate && required === !!c.required && allowZeroQty === !!c.allowZeroQty) return c
+    return { ...c, sign: sign || undefined, negate: negate || undefined, required: required || undefined, allowZeroQty: allowZeroQty || undefined }
   })
 }
 

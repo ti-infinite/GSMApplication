@@ -21,6 +21,7 @@ export interface TrxField {
   unitType?:     'unit' | 'unitSelect'  // 'unit' = unidad fija · 'unitSelect' = input + dropdown de unidad (guarda en base)
   sign?:         boolean            // input que permite +/- (ajustes); si no, solo positivos
   negate?:       boolean            // qty: el usuario teclea positivo, se GUARDA negado (ej. gasto: 90 → -90)
+  allowZeroQty?: boolean            // addButton: permite agregar la fila con qty=0 (default: 0 cuenta como vacío y bloquea el +)
   money?:        boolean            // → input de moneda ($ del tenant); guarda número plano, formatea solo display
   sendToTrx?:    boolean            // products: default true (false = SOLO-UI, ej. "rejected") · summary: default false (true = se manda). Va en trxProductAttributes. Mismo patrón que `addSupply` (opt-out explícito, no hace falta tocar actions.ts por cada columna nueva)
   hidden?:       boolean            // no se dibuja, pero sigue en las columns → se manda igual que si se viera (ver sendToTrx)
@@ -144,6 +145,7 @@ export interface FrontConfig {
     required?: string[]   // keys que no pueden quedar vacías EN TODA fila — de `trxAttributes`/filtros (revisa REQUIRED_ATTRIBUTES) o de columnas de products/summary por `selectorValue` (revisa REQUIRED_FIELDS, por fila)
     when?: Record<string, string>
     voidZeroQty?: boolean
+    allowZeroQty?: boolean   // addButton: qty=0 ya no cuenta como vacío — se puede agregar la fila (default: bloqueado, ver TrxField.allowZeroQty)
   }
   event?:          string[]
   lookup?:         boolean   // módulos de catálogo: botón para buscar una transacción del mismo tipo del módulo y cargar sus cantidades como plantilla. En módulos con combo de documento va en el atributo (AttributeSpec.lookup)

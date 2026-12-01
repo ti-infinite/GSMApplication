@@ -312,14 +312,17 @@ export const DEFAULT_RENDERERS: Record<string, (ctx: CellRenderCtx) => ReactNode
   ),
 
   // Row-action: agrega la fila a la collection (carrito). Deshabilitado si la cantidad
-  // (`qty`, el campo estándar) está vacía o en 0. Permite NEGATIVOS (ajustes -/+); quién
-  // controla si se pueden tipear negativos es el input (`sign: true` sí, si no, no).
+  // (`qty`, el campo estándar) está vacía, no numérica, o en 0 — salvo que el módulo declare
+  // `validations.allowZeroQty` (ej. Requerimientos: 0 es una cantidad válida a pedir, solo
+  // los negativos quedan afuera). Permite NEGATIVOS (ajustes -/+) en los módulos que los usan;
+  // quién controla si se pueden tipear negativos es el input (`sign: true` sí, si no, no).
   addButton: ({ row, field, collection, keyField, t }) => {
     // `field.selectorValue` (no `row.qty` fijo): esta columna puede editar cualquier campo,
     // no siempre se llama "qty" — antes quedaba mudo si algún día no lo era.
     const qtyKey = field.selectorValue ?? 'qty'
     const qty = Number(row[qtyKey])
-    const emptyQty = row[qtyKey] == null || row[qtyKey] === '' || Number.isNaN(qty) || qty === 0
+    const isMissing = row[qtyKey] == null || row[qtyKey] === '' || Number.isNaN(qty)
+    const emptyQty = isMissing || (qty === 0 && !field.allowZeroQty)
     // Tope: si el campo tiene `sign`/`negate` (resta stock), la qty aplicada a `remaining` de la
     // misma fila no puede dejarlo negativo. Sirve para gasto (siempre resta) y ajuste (solo el
     // lado negativo topa; sumar es libre). Deshabilita agregar + avisa. Mismo cálculo que el

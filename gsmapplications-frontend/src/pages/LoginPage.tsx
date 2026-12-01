@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff } from 'lucide-react'
 import { useTenant } from '@/app/providers/TenantProvider'
-import { login, logout, isPasswordChangeRequired, isSessionActive } from '@/shared/lib/auth'
+import { login, logout, isPasswordChangeRequired, isSessionActive, homeRoute } from '@/shared/lib/auth'
 import { AVAILABLE_TENANT_IDS, getBrandingFromCompanyId } from '@/shared/lib/tenants'
 import { isSafeUrl } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -38,7 +38,7 @@ export default function LoginPage({ forcedPasswordChange = false }: { forcedPass
         setStep('change-password')
         navigate(`/${locale}/change-password`, { replace: true })
       } else {
-        navigate(`/${locale}/dashboard`, { replace: true, state: { fromLogin: true } })
+        navigate(`/${locale}/${homeRoute()}`, { replace: true, state: { fromLogin: true } })
       }
     } else {
       setError(result.error)
@@ -68,7 +68,7 @@ export default function LoginPage({ forcedPasswordChange = false }: { forcedPass
   }))
 
   if (forcedPasswordChange && !mustChangePassword) {
-    return <Navigate to={`/${locale}/${isSessionActive() ? 'dashboard' : 'login'}`} replace />
+    return <Navigate to={`/${locale}/${isSessionActive() ? homeRoute() : 'login'}`} replace />
   }
 
   return (
@@ -126,7 +126,7 @@ export default function LoginPage({ forcedPasswordChange = false }: { forcedPass
             </p>
             <h1 className="mb-1 text-3xl font-bold text-foreground">{t('changePassword.title')}</h1>
             <p className="mb-8 text-sm text-muted-foreground">{t('changePassword.forcedSubtitle')}</p>
-            <ChangePasswordForm onSuccess={() => navigate(`/${locale}/dashboard`, { replace: true, state: { fromLogin: true } })} />
+            <ChangePasswordForm onSuccess={() => navigate(`/${locale}/${homeRoute()}`, { replace: true, state: { fromLogin: true } })} />
             {/* The only way out of a pending password change is ending the session. */}
             <Button type="button" variant="ghost" className="mt-3 w-full" onClick={handleLogout}>
               {t('dashboard.logout')}

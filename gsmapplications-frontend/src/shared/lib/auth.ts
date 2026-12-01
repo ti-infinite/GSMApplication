@@ -142,6 +142,18 @@ export function getStoredUser(): AuthenticatedUserDto | null {
   }
 }
 
+/** db_ms.Profiles id of QUALITY: warehouse inspectors who use the mobile `/qa` module. */
+export const QA_PROFILE_ID = 8
+
+export function isQaUser(): boolean {
+  return getStoredUser()?.idProfile === QA_PROFILE_ID
+}
+
+/** Where a session lands after login: inspectors go to the quality module, everyone else to the dashboard. */
+export function homeRoute(): 'qa' | 'dashboard' {
+  return isQaUser() ? 'qa' : 'dashboard'
+}
+
 export function logout(): void {
   Cookies.remove('gsm_exp')
   Cookies.remove('gsm_user_name')

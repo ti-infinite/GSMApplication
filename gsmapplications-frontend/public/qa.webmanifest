@@ -1,0 +1,16 @@
+{
+  "name": "IH Calidad",
+  "short_name": "IH QA",
+  "description": "Pre-alertas y créditos de calidad · Infinite Herbs",
+  "start_url": "/es/qa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#434A98",
+  "lang": "es",
+  "icons": [
+    { "src": "/qa/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/qa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

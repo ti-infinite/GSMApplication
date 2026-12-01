@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
-import { Outlet, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, Outlet, useNavigate, useParams } from 'react-router-dom'
 import Cookies from 'js-cookie'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTenant } from '@/app/providers/TenantProvider'
 import { useMenu } from '@/shared/hooks/useMenu'
-import { logout } from '@/shared/lib/auth'
+import { isQaUser, logout } from '@/shared/lib/auth'
 import DashboardShell from '@/layouts/shell/DashboardShell'
 import DashboardSkeleton from '@/shared/components/DashboardSkeleton'
 import type { DashboardOutletCtx } from '@/shared/lib/menu'
@@ -20,7 +20,7 @@ export default function DashboardLayout() {
   const { menuItems, shortcuts, allOptions, loading, isError } = useMenu()
 
   useEffect(() => {
-    if (isError) navigate(`/${locale}/login`, { replace: true })
+    if (isError && !isQaUser()) navigate(`/${locale}/login`, { replace: true })
   }, [isError, navigate, locale])
 
   function handleLogout() {
@@ -33,6 +33,11 @@ export default function DashboardLayout() {
     name:     branding.name,
     initials: branding.initials,
     logo:     branding.logo,
+  }
+
+  // Quality inspectors have no menu: their home is the mobile `/qa` module.
+  if (isQaUser()) {
+    return <Navigate to={`/${locale}/qa`} replace />
   }
 
   // While the menu/branding load, show a full-shell skeleton (no real sign out,

@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: 'http://localhost:8080',
+          target: 'http://localhost:80',
           changeOrigin: true,
         },
         // Credits module against a local ih-credits backend (optional; defaults to the box below).

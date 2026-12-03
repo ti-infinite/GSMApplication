@@ -11,11 +11,19 @@ const PREFIX = 'OCM'   // Orden de Compra — TrxDefinition + cabeza del trxId
 
 const envelope = (data: unknown[]) => ({ success: 'true', message: '', data, traceId: null })
 
+// idVariety → atributos (Consumption/Remaining/RemainingFarm) de la última Requerimiento
+// consultada, incluidas las líneas con qty=0 que `searchMissingTrx` excluye de la tabla —
+// así "Cargar insumo" puede cruzarlas por variedad en vez de mostrarlas en 0.
+let missingTrxAttrsByVariety: Record<number, Record<string, unknown>> = {}
+
 const searchMissingTrx: Fetcher = async (_process, params) => {
   const res = await getTransaction({ trxDocument: params.TrxDocument ?? '' })
   const trx = (res.data as TrxResponseDTOListApiResponse | undefined)?.data?.[0]
-  // A Requerimiento line with qty=0 is a real record
-  const data = (trx?.trxProducts ?? [])
+  const allProducts = trx?.trxProducts ?? []
+  missingTrxAttrsByVariety = Object.fromEntries(
+    allProducts.map(p => [Number(p.idVariety ?? 0), pivotAttributes(p.trxProductAttributes)]),
+  )
+  const data = allProducts
     .filter(p => Number(p.qty ?? 0) !== 0)
     .map(p => ({
       idVariety:   p.idVariety ?? 0,
@@ -26,6 +34,15 @@ const searchMissingTrx: Fetcher = async (_process, params) => {
       measurementUnit: p.measurementUnit ?? '',
     }))
   return envelope(data)
+}
+
+const loadCatalog: Fetcher = async () => {
+  const res = await catalogFetcher()
+  const data = (res.data as Record<string, unknown>[]).map(row => ({
+    ...row,
+    ...(missingTrxAttrsByVariety[Number(row.idVariety)] ?? {}),
+  }))
+  return { ...res, data }
 }
 
 const loadSuppliers: Fetcher = async () => {
@@ -48,7 +65,7 @@ const registry = buildRegistry({
     SEARCHMISSINGTRX: searchMissingTrx,
     LOADSUPPLIER: loadSuppliers,
     LOADPRICEBYSUPPLIER: loadPriceBySupplier,
-    CATALOG: catalogFetcher,
+    CATALOG: loadCatalog,
     CATEGORIES: categoriesFetcher,
   },
   computeds: {

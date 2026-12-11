@@ -64,6 +64,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginResult>
   // the browser logs the user out. Within a session, isSessionActive() still gates
   // on the token-expiry timestamp held as the cookie value (logout also on expiry).
   Cookies.set('gsm_exp',       expUnix,          { sameSite: 'strict', path: '/' })
+  touchActivity()
   Cookies.set('gsm_user_name', displayName ?? '', { sameSite: 'strict', path: '/' })
   Cookies.set('gsm_company',   companyId,         { sameSite: 'strict', path: '/' })
 
@@ -127,10 +128,47 @@ export function isPasswordChangeRequired(): boolean {
   return Cookies.get('gsm_pwd_change') === '1'
 }
 
+/** Inactivity limit: 30 minutes without any interaction ends the session (the token itself
+ *  still expires after the gateway's 4 hours, whatever happens here). */
+export const IDLE_TIMEOUT_MS = 30 * 60 * 1000
+const LAST_ACTIVE_KEY = 'gsm_last_active'
+
+/** Records "the user is here now" (sessionStorage, so it dies with the browser like the rest). */
+export function touchActivity(): void {
+  try { sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())) } catch { /* ignore */ }
+}
+
+export function isIdleExpired(): boolean {
+  let last: number
+  try { last = parseInt(sessionStorage.getItem(LAST_ACTIVE_KEY) ?? '', 10) } catch { return false }
+  if (!Number.isFinite(last)) { touchActivity(); return false }  // first visit of this session
+  return Date.now() - last > IDLE_TIMEOUT_MS
+}
+
+const LOGOUT_REASON_KEY = 'gsm_logout_reason'
+
+/** Ends the session because of inactivity and leaves a note for the login screen. */
+export function endIdleSession(): void {
+  logout()
+  try { sessionStorage.setItem(LOGOUT_REASON_KEY, 'idle') } catch { /* ignore */ }
+}
+
+/** Why the user landed on the login screen (read once, then cleared). */
+export function takeLogoutReason(): string | null {
+  try {
+    const reason = sessionStorage.getItem(LOGOUT_REASON_KEY)
+    if (reason) sessionStorage.removeItem(LOGOUT_REASON_KEY)
+    return reason
+  } catch {
+    return null
+  }
+}
+
 export function isSessionActive(): boolean {
   const exp = Cookies.get('gsm_exp')
   if (!exp) return false
-  return parseInt(exp, 10) > Math.floor(Date.now() / 1000)
+  if (parseInt(exp, 10) <= Math.floor(Date.now() / 1000)) return false
+  return !isIdleExpired()
 }
 
 export function getStoredUser(): AuthenticatedUserDto | null {
@@ -140,18 +178,6 @@ export function getStoredUser(): AuthenticatedUserDto | null {
   } catch {
     return null
   }
-}
-
-/** db_ms.Profiles id of QUALITY: warehouse inspectors who use the mobile `/qa` module. */
-export const QA_PROFILE_ID = 8
-
-export function isQaUser(): boolean {
-  return getStoredUser()?.idProfile === QA_PROFILE_ID
-}
-
-/** Where a session lands after login: inspectors go to the quality module, everyone else to the dashboard. */
-export function homeRoute(): 'qa' | 'dashboard' {
-  return isQaUser() ? 'qa' : 'dashboard'
 }
 
 export function logout(): void {

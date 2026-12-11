@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { scrollToTop } from '@/shared/lib/scroll'
 import { useTranslation } from 'react-i18next'
 import type { PhotoSlot, Whs } from '@/entities/credit'
 import {
@@ -138,20 +139,20 @@ export function PreAlertWizard({ whs, whsName, inspector, onHome, onFileCredit }
   const fileAnother = () => {
     for (const slot of PHOTO_SLOTS) photos[slot].forEach((e) => URL.revokeObjectURL(e.url))
     setDraft(emptyPreAlertDraft(whs, inspector)); setPhotos(emptyPhotoMap()); setSubmitState(idleSubmitState())
-    setStep(0); window.scrollTo(0, 0)
+    setStep(0); scrollToTop()
   }
 
   const busy = ['submitting', 'uploading', 'finalizing'].includes(submitState.phase)
   const retrySend = submitState.phase === 'error' && submitState.recordId != null
 
   const goNext = () => {
-    if (step < LAST) { setStep(step + 1); window.scrollTo(0, 0) }
+    if (step < LAST) { setStep(step + 1); scrollToTop() }
     else if (retrySend) void finalize(submitState.recordId as number)
     else void handleSubmit()
   }
   const goBack = () => {
     if (step === 0) { onHome(); return }
-    if (!busy) { setStep(step - 1); window.scrollTo(0, 0) }
+    if (!busy) { setStep(step - 1); scrollToTop() }
   }
 
   if (submitState.phase === 'success') {

@@ -1,6 +1,6 @@
 import type { AuditEvent, CreditPhoto, EmailLog } from '@/entities/credit'
-import { photoSrc } from '@/entities/credit'
-import { creditsFetch, creditsQuery, creditsUrl, parseCredits } from '@/shared/lib/ihCredits'
+import { creditsQuery, creditsUrl, parseCredits, photoSrc } from '@/entities/credit'
+import { creditsFetch } from '@/shared/lib/ihAgent'
 import type { PreAlert, PreAlertFilters, PreAlertList, PreAlertSendResult } from '../model/types'
 
 // ih-credits pre-alerts (filed by QA in the quality app; reviewed here):

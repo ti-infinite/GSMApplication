@@ -103,4 +103,6 @@ export interface QaMe {
   whs: Whs | null
   groups: string[]
   warehouse_name: string | null
+  /** The user's own warehouse (db_ms.Users.Location). Admins start here but may file for another. */
+  default_whs?: Whs | null
 }

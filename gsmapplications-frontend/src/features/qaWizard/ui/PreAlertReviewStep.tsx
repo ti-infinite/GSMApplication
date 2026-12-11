@@ -32,7 +32,7 @@ export function PreAlertReviewStep({ draft, photos, whsName, submitState, onNote
           <Row label={t('qa.supplier')} value={draft.company_name.trim() || '—'} />
           <Row label={t('qa.date')} value={draft.report_date} />
           {(draft.po_code || draft.po_number) && <Row label={t('qa.poNumber')} value={draft.po_code || draft.po_number} />}
-          <Row label={t('qa.whs')} value={`${draft.whs} · ${whsName}`} />
+          <Row label={t('qa.whs')} value={whsName} />
           {draft.qa_inspector.trim() && <Row label={t('qa.qaInspector')} value={draft.qa_inspector.trim()} />}
           {draft.awb.trim() && <Row label={t('qa.awb')} value={draft.awb.trim()} />}
           {draft.flight.trim() && <Row label={t('qa.flight')} value={draft.flight.trim()} />}

@@ -89,8 +89,11 @@ export function CreditDetail({ id }: { id: number }) {
         <p className="text-sm text-muted-foreground">
           {t('credits.detail.submitted')} {formatDateTime(credit.created_at, i18n.language)}
           {credit.created_by_email && <> {t('credits.detail.by')} {credit.created_by_email}</>}
-          {credit.prealert_id && (
-            <> · <Link to={`/${locale}/dashboard/credits/prealert?id=${credit.prealert_id}`} className="text-primary hover:underline">{t('credits.detail.fromPrealert', { id: credit.prealert_id })}</Link></>
+          {(credit.prealert || credit.prealert_id) && (
+            <> · {t('credits.detail.fromPrealert', {
+              id: credit.prealert?.public_id ?? `IHP-${String(credit.prealert_id).padStart(6, '0')}`,
+              date: formatDate(credit.prealert?.filed_at ?? credit.created_at, i18n.language),
+            })}</>
           )}
         </p>
       </div>

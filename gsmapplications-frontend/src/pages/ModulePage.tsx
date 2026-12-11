@@ -38,6 +38,7 @@ const modules: Record<string, React.LazyExoticComponent<React.ComponentType>> = 
   'credits/dashboard': lazy(() => import('@/pages/credits/CreditsPage')),
   'credits/credit':    lazy(() => import('@/pages/credits/CreditDetailPage')),
   'credits/prealert':  lazy(() => import('@/pages/credits/PreAlertDetailPage')),
+  'credits/quality':   lazy(() => import('@/pages/credits/QualityPage')),
 }
 
 function slugToTitle(slug: string): string {

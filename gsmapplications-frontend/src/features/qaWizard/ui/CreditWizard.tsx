@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { scrollToTop } from '@/shared/lib/scroll'
 import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { CreditPhoto, PhotoSlot, Whs } from '@/entities/credit'
@@ -92,7 +93,7 @@ export function CreditWizard({ whs, whsName, inspector, startPrealertId, onHome 
     setPrealertHint(null)
     setLoadingPa(false)
     setStep(2)
-    window.scrollTo(0, 0)
+    scrollToTop()
   }, [whs, inspector])
 
   useEffect(() => {
@@ -104,7 +105,7 @@ export function CreditWizard({ whs, whsName, inspector, startPrealertId, onHome 
 
   const startNew = () => {
     setDraft(emptyCreditDraft(whs, inspector)); setExisting([]); setPhotos(emptyPhotoMap()); setSubmitState(idleSubmitState()); setPrealertHint(null)
-    setStep(1); window.scrollTo(0, 0)
+    setStep(1); scrollToTop()
   }
 
   const setPoNumber = (v: string) => {
@@ -196,16 +197,16 @@ export function CreditWizard({ whs, whsName, inspector, startPrealertId, onHome 
   const fileAnother = () => {
     for (const slot of PHOTO_SLOTS) photos[slot].forEach((e) => URL.revokeObjectURL(e.url))
     setDraft(emptyCreditDraft(whs, inspector)); setExisting([]); setPhotos(emptyPhotoMap()); setSubmitState(idleSubmitState())
-    setStep(0); window.scrollTo(0, 0)
+    setStep(0); scrollToTop()
   }
 
   const busy = submitState.phase === 'submitting' || submitState.phase === 'uploading'
-  const goNext = () => { if (step < LAST) { setStep(step + 1); window.scrollTo(0, 0) } else void handleSubmit() }
+  const goNext = () => { if (step < LAST) { setStep(step + 1); scrollToTop() } else void handleSubmit() }
   const goBack = () => {
     if (step === 0) { onHome(); return }
     if (busy) return
     setStep(step === 2 && draft.prealert_id != null ? 0 : step - 1)
-    window.scrollTo(0, 0)
+    scrollToTop()
   }
 
   if (submitState.phase === 'success') {

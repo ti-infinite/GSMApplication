@@ -1,5 +1,5 @@
-import { creditsFetch, creditsQuery, parseCredits } from '@/shared/lib/ihCredits'
-import type { PhotoSlot } from '@/entities/credit'
+import { creditsFetch } from '@/shared/lib/ihAgent'
+import { creditsQuery, parseCredits, type PhotoSlot } from '@/entities/credit'
 import { prealertsApi, type PreAlertList, type PreAlertSendResult } from '@/entities/prealert'
 import type { CreditCreated, CreditIn, PoDetails, PreAlertCreated, PreAlertIn, PreAlertMatch, QaMe } from '../model/types'
 

@@ -14,7 +14,8 @@
     "submit": "Sign In",
     "submitting": "Signing in…",
     "tagline": "Agricultural Management Platform",
-    "companyNotFound": "Company ID not found. Check the ID and try again."
+    "companyNotFound": "Company ID not found. Check the ID and try again.",
+    "sessionIdle": "You were signed out after 30 minutes without activity. Please sign in again."
   },
   "products": {
     "title": "Products",
@@ -111,7 +112,8 @@
     "purchase-chat": "Chat",
     "reports": "Reports",
     "logistics": "Logistics",
-    "credits-dashboard": "Dashboard"
+    "credits-dashboard": "Dashboard",
+    "credits-quality": "Quality"
   },
   "common": {
     "rowsPerPage": "Rows per page",
@@ -1720,13 +1722,14 @@
       "qa": "QA",
       "empty": "No credits match the current filters.",
       "fromPrealert": "From pre-alert",
-      "created": "Filed"
+      "created": "Filed",
+      "expires": "Deletes on"
     },
     "detail": {
       "title": "Credit note #{{id}}",
       "submitted": "Submitted",
       "by": "by",
-      "fromPrealert": "Started from pre-alert #{{id}}",
+      "fromPrealert": "Started from pre-alert {{id}} ({{date}})",
       "openPrealert": "Open pre-alert",
       "header": "Shipment",
       "company": "Company",
@@ -2062,7 +2065,7 @@
     "date": "Date",
     "poNumber": "PO #",
     "poInSystem": "in system",
-    "whs": "Warehouse (WHS)",
+    "whs": "Warehouse",
     "qaInspector": "QA inspector",
     "qaInspectorPlaceholder": "Your name",
     "arrivalTime": "Arrival time",
@@ -2214,10 +2217,8 @@
     "paFileAnother": "File another pre-alert",
     "appTitle": "Quality",
     "appSub": "Pre-alerts and credits",
-    "openDashboard": "Open the credits dashboard",
-    "installHint": "Add this page to your home screen to open it like an app.",
     "whsChip": "Warehouse",
-    "adminTag": "admin",
+    "changeWarehouse": "Change warehouse",
     "noRoleTitle": "No access to the quality app",
     "noRoleHint": "Your GSM user is not a quality inspector with a warehouse. Ask TI to set profile QUALITY and your warehouse, then sign in again.",
     "poSummary": "Purchase order",

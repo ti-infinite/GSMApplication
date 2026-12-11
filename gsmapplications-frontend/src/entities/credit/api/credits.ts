@@ -1,10 +1,35 @@
-import { creditsFetch, creditsQuery, creditsUrl, parseCredits } from '@/shared/lib/ihCredits'
+import { creditsFetch, RelayError } from '@/shared/lib/ihAgent'
 import type {
   AuditEvent, Credit, CreditFilters, CreditList, CreditPhoto, CreditUpdate, DocFormat, DocVariant, EmailLanguage, EmailLog, EmailSettings,
   PoCost, SendCreditBody, SendResult,
 } from '../model/types'
 
-// ih-credits (see shared/lib/ihCredits):
+/** Parses a JSON response; throws `RelayError(status, detail)` on failure (FastAPI `{detail}`). */
+export async function parseCredits<T>(res: Response, fallback: string): Promise<T> {
+  if (res.status === 204) return undefined as T
+  const json = await res.json().catch(() => null)
+  if (!res.ok) {
+    const detail = json?.detail
+    throw new RelayError(res.status, typeof detail === 'string' ? detail : fallback)
+  }
+  return json as T
+}
+
+/** Same-origin URL for <img> and <a download> (the cookie authenticates). */
+export function creditsUrl(path: string): string {
+  return `/ih-api/ih-credits${path}`
+}
+
+export function creditsQuery(params: Record<string, string | number | undefined | null>): string {
+  const q = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') q.set(k, String(v))
+  }
+  const s = q.toString()
+  return s ? `?${s}` : ''
+}
+
+// ih-credits endpoints:
 //   GET    /credits?status&whs&supplier_type&limit  -> CreditList
 //   GET    /credits/{id}                             -> Credit
 //   PATCH  /credits/{id}                             <- CreditUpdate (lines replaced wholesale) -> Credit

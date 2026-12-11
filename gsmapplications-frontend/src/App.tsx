@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import LocaleLayout from '@/layouts/LocaleLayout'
 import DashboardLayout from '@/layouts/DashboardLayout'
@@ -14,8 +13,6 @@ import { Toaster } from 'sonner'
 import { getSavedLocale } from '@/shared/hooks/useLocale'
 import { isSessionActive } from '@/shared/lib/auth'
 
-// Quality module (warehouse inspectors on their phones): its own chunk, no dashboard shell.
-const QaPage = lazy(() => import('@/pages/qa/QaPage'))
 
 export default function App() {
   const defaultLocale = getSavedLocale()
@@ -36,7 +33,6 @@ export default function App() {
                 <Route index element={<DashboardPage />} />
                 <Route path="*" element={<ModulePage />} />
               </Route>
-              <Route path="qa" element={<Suspense fallback={null}><QaPage /></Suspense>} />
               {/* Authenticated user on an unknown route under the locale → show the
                   404 (its button goes home). No-session is handled by AuthGuard → login. */}
               <Route path="*" element={<NotFound />} />

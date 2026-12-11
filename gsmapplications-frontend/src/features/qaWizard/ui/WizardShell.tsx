@@ -18,7 +18,7 @@ export function WizardShell({ title, sub, steps, step, children, footer }: {
 }) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col gap-4 pb-28">
+    <div className="flex flex-col gap-4 pb-4">
       <div>
         <h1 className="text-xl font-bold text-foreground sm:text-2xl">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{sub}</p>
@@ -30,7 +30,7 @@ export function WizardShell({ title, sub, steps, step, children, footer }: {
       </div>
       <p className="text-center text-xs font-medium text-muted-foreground sm:hidden">{t('qa.stepOf', { n: step + 1, total: steps.length, name: steps[step] })}</p>
       {children}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-3 backdrop-blur sm:px-6">
+      <div className="sticky bottom-0 z-20 -mx-6 border-t border-border bg-background/95 p-3 px-6 backdrop-blur">
         <div className="mx-auto max-w-2xl">
           <WizardFooter hint={footer.hint} onBack={footer.onBack} backLabel={footer.backLabel} primaryLabel={footer.primaryLabel} onPrimary={footer.onPrimary} primaryDisabled={footer.primaryDisabled} />
         </div>

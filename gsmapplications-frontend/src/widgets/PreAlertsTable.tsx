@@ -32,7 +32,8 @@ export function PreAlertsTable() {
     { key: 'photos', header: t('credits.prealerts.table.photos'), align: 'right', hideMobile: true, render: (p) => <span className="inline-flex items-center gap-1 font-mono text-muted-foreground"><Camera className="size-3.5" />{p.photo_count}</span> },
     { key: 'qa', header: t('credits.table.qa'), hideMobile: true, render: (p) => p.qa_inspector ?? '—' },
     { key: 'status', header: t('credits.table.status'), sortable: true, sortValue: (p) => p.status, render: (p) => <PreAlertStatusBadge status={p.status} /> },
-    { key: 'credit', header: t('credits.prealerts.table.credit'), render: (p) => p.credit_id ? <span className="font-mono text-primary">#{p.credit_id}</span> : <span className="text-muted-foreground">—</span> },
+    { key: 'credit', header: t('credits.prealerts.table.credit'), render: (p) => p.credit_public_id || p.credit_id ? <span className="font-mono text-primary">{p.credit_public_id ?? `#${p.credit_id}`}</span> : <span className="text-muted-foreground">—</span> },
+    { key: 'expires', header: t('credits.table.expires'), hideMobile: true, sortable: true, sortValue: (p) => p.expires_at ?? 0, render: (p) => p.expires_at ? <span className="text-xs text-muted-foreground">{formatDate(new Date(p.expires_at * 1000).toISOString(), i18n.language)}</span> : <span className="text-muted-foreground">—</span> },
   ]
 
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />

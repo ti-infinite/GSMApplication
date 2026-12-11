@@ -55,7 +55,7 @@ export function HeaderStep({ draft, whsName, onChange, fromPrealert }: Props) {
               <Input type="date" className="h-11 text-base" value={draft.report_date} onChange={(e) => onChange({ report_date: e.target.value })} />
             </Field>
           )}
-          {readonly(<>{t('qa.whs')} {fromLogin}</>, `${draft.whs} · ${whsName}`)}
+          {readonly(<>{t('qa.whs')} {fromLogin}</>, whsName)}
           {!found && readonly(t('qa.poNumber'), draft.po_code || draft.po_number || '—', 'col-span-2')}
           {found ? (
             readonly(<>{t('qa.flight')} {fromPo}</>, draft.flight, 'col-span-2')

@@ -14,7 +14,8 @@
     "submit": "Iniciar Sesión",
     "submitting": "Iniciando sesión…",
     "tagline": "Plataforma de Gestión Agrícola",
-    "companyNotFound": "ID de empresa no encontrado. Verifica el ID e intenta de nuevo."
+    "companyNotFound": "ID de empresa no encontrado. Verifica el ID e intenta de nuevo.",
+    "sessionIdle": "Tu sesión se cerró tras 30 minutos sin actividad. Inicia sesión de nuevo."
   },
   "products": {
     "title": "Productos",
@@ -111,7 +112,8 @@
     "purchase-chat": "Chat",
     "reports": "Reportes",
     "logistics": "Logística",
-    "credits-dashboard": "Dashboard"
+    "credits-dashboard": "Dashboard",
+    "credits-quality": "Calidad"
   },
   "common": {
     "rowsPerPage": "Filas por página",
@@ -1719,13 +1721,14 @@
       "qa": "Calidad",
       "empty": "Ningún crédito coincide con los filtros.",
       "fromPrealert": "Desde pre-alerta",
-      "created": "Registrado"
+      "created": "Registrado",
+      "expires": "Se borra el"
     },
     "detail": {
       "title": "Nota de crédito #{{id}}",
       "submitted": "Registrado",
       "by": "por",
-      "fromPrealert": "Iniciado desde la pre-alerta #{{id}}",
+      "fromPrealert": "Iniciado desde la pre-alerta {{id}} ({{date}})",
       "openPrealert": "Abrir pre-alerta",
       "header": "Embarque",
       "company": "Empresa",
@@ -2061,7 +2064,7 @@
     "date": "Fecha",
     "poNumber": "Número de PO",
     "poInSystem": "en el sistema",
-    "whs": "Almacén (WHS)",
+    "whs": "Bodega",
     "qaInspector": "Inspector de calidad",
     "qaInspectorPlaceholder": "Tu nombre",
     "arrivalTime": "Hora llegada",
@@ -2213,10 +2216,8 @@
     "paFileAnother": "Registrar otra pre-alerta",
     "appTitle": "Calidad",
     "appSub": "Pre-alertas y créditos",
-    "openDashboard": "Abrir el panel de créditos",
-    "installHint": "Agrega esta página a tu pantalla de inicio para abrirla como una app.",
     "whsChip": "Bodega",
-    "adminTag": "admin",
+    "changeWarehouse": "Cambiar bodega",
     "noRoleTitle": "Sin acceso a la app de calidad",
     "noRoleHint": "Tu usuario de GSM no es inspector de calidad con bodega. Pide a TI que te asigne el perfil QUALITY y tu bodega, y vuelve a entrar.",
     "poSummary": "Orden de compra",

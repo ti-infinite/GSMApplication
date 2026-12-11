@@ -1,6 +1,7 @@
 import { getFilteredSuppliers } from '@/shared/api/operations/endpoints'
 import type { SupplierDTOListApiResponse } from '@/shared/api/operations/model'
-import { creditsFetch, parseCredits } from '@/shared/lib/ihCredits'
+import { parseCredits } from '@/entities/credit'
+import { creditsFetch } from '@/shared/lib/ihAgent'
 import type { CreditSupplier, CreditSupplierInput, SupplierBulkResult } from '../model/types'
 
 // ih-credits supplier directory:

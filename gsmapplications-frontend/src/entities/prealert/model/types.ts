@@ -3,7 +3,7 @@ import type { CreditPhoto, FinishedOrLoose, SupplierType, Whs } from '@/entities
 export type PreAlertStatus = 'open' | 'credited' | 'dismissed'
 
 export interface PreAlertItem {
-  id: number
+  id: string
   position: number
   product_name: string
   code: string | null
@@ -37,6 +37,10 @@ export interface PreAlertSummary {
   qa_inspector: string | null
   credit_id: number | null
   notified_at: string | null
+  /** Public id of the credit this pre-alert became (IHC-000123). */
+  credit_public_id?: string | null
+  /** Epoch seconds when DynamoDB deletes it (credited: +7 days, dismissed: +30 days). */
+  expires_at?: number | null
   created_at: string
   product_names: string[]
   photo_count: number

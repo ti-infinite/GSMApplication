@@ -44,7 +44,7 @@ export interface LineItemIn {
 
 /** A stored line: the input plus what the server computes. */
 export interface LineItem extends LineItemIn {
-  id: number
+  id: string
   position: number
   qty_credit: number | null
   unit_cost: number | null
@@ -53,7 +53,7 @@ export interface LineItem extends LineItemIn {
 }
 
 export interface CreditPhoto {
-  id: number
+  id: string
   slot: PhotoSlot
   filename: string
   /** Where to load it from (files in S3): a presigned S3 URL (absolute, 15 min) or the API's
@@ -81,6 +81,17 @@ export interface CreditSummary {
   created_by_email: string | null
 }
 
+/** Copy of the pre-alert a credit was started from. The pre-alert itself is deleted a week after
+ *  conversion (DynamoDB TTL), so this snapshot is the durable record. */
+export interface PreAlertSnapshot {
+  public_id: string
+  filed_at: string
+  filed_by?: string | null
+  notified_at?: string | null
+  notes?: string | null
+  items?: unknown[]
+}
+
 export interface Credit extends CreditSummary {
   qa_inspector: string | null
   arrival_time: string | null
@@ -93,6 +104,7 @@ export interface Credit extends CreditSummary {
   po_total_paid: number | null
   credit_dollar_equiv: number | null
   po_notes: string | null
+  prealert?: PreAlertSnapshot | null
   updated_at: string | null
   line_items: LineItem[]
   photos: CreditPhoto[]
@@ -159,7 +171,7 @@ export interface SendResult {
 }
 
 export interface EmailLog {
-  id: number
+  id: string
   kind: 'notify' | 'send_supplier' | 'prealert' | string
   recipients: string
   cc: string | null
@@ -188,7 +200,7 @@ export interface AuditChange {
 }
 
 export interface AuditEvent {
-  id: number
+  id: string
   at: string
   actor_email: string | null
   actor_name: string | null

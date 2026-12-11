@@ -1,10 +1,12 @@
 export type {
   AuditAction, AuditChange, AuditEvent, Credit, CreditFilters, CreditList, CreditPhoto, CreditStatus, CreditSummary,
   CreditUpdate, DocFormat, DocVariant, EmailLog, FinishedOrLoose, FlagKey, LineItem, LineItemIn, PhotoSlot, PoCost,
-  PoLineMatch, SendCreditBody, SendResult, SupplierType, Whs, EmailSettings, EmailLanguage,
+  PoLineMatch, PreAlertSnapshot, SendCreditBody, SendResult, SupplierType, Whs, EmailSettings, EmailLanguage,
 } from './model/types'
 export { FLAG_KEYS } from './model/types'
-export { creditsApi, creditDocumentUrl, creditEmailPreviewUrl, creditPhotoUrl, photoSrc } from './api/credits'
+export {
+  creditsApi, creditDocumentUrl, creditEmailPreviewUrl, creditPhotoUrl, creditsQuery, creditsUrl, parseCredits, photoSrc,
+} from './api/credits'
 export {
   creditKeys, useApproveCredit, useCredit, useCreditEmails, useCreditEvents, useCredits, useDenyCredit,
   useLookupPoCost, useSendCredit, useSetPoCost, useUpdateCredit, useEmailSettings,

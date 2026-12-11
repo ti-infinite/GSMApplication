@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import Cookies from 'js-cookie'
-import { AlertTriangle, DollarSign, LayoutDashboard } from 'lucide-react'
-import Header from '@/layouts/shell/Header'
+import { AlertTriangle, DollarSign } from 'lucide-react'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
@@ -12,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Combobox } from '@/shared/ui/combobox'
 import { Field } from '@/shared/ui/field'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { logout } from '@/shared/lib/auth'
+import { scrollToTop } from '@/shared/lib/scroll'
 import { WAREHOUSES, type Whs } from '@/entities/credit'
 import { qaApi } from '@/entities/qa'
 import { CreditWizard, PreAlertWizard } from '@/features/qaWizard'
@@ -22,13 +20,11 @@ const MODE_KEY = 'gsm_qa_mode'
 const ADMIN_WHS_KEY = 'gsm_qa_admin_whs'
 const WHS_CODES = WAREHOUSES.map((w) => w.code)
 
-// Quality module: the warehouse inspectors' phone screen. Same GSM session as the dashboard; the
-// credits API says who they are (role + warehouse from db_ms.Users). No sidebar, one task at a time.
-export default function QaPage() {
+// Credits · Quality: the warehouse inspectors' screen (pre-alert and credit wizards, phone-first),
+// rendered as a normal dashboard module. GSM's menu decides who sees it; the credits API says who
+// the user is (role + warehouse from db_ms.Users). One task at a time.
+export default function QualityPage() {
   const { t } = useTranslation()
-  const { locale = 'en' } = useParams<{ locale: string }>()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const me = useQuery({ queryKey: ['qa', 'me'], queryFn: qaApi.me, staleTime: 5 * 60 * 1000 })
   const [mode, setMode] = useState<Mode>(() => {
     try { const m = localStorage.getItem(MODE_KEY); return m === 'prealert' || m === 'credit' ? m : 'home' } catch { return 'home' }
@@ -37,26 +33,19 @@ export default function QaPage() {
   const [adminWhs, setAdminWhs] = useState<Whs | null>(() => {
     try { const w = localStorage.getItem(ADMIN_WHS_KEY); return w && (WHS_CODES as string[]).includes(w) ? (w as Whs) : null } catch { return null }
   })
+  const [pickingWhs, setPickingWhs] = useState(false)
 
   useEffect(() => { try { localStorage.setItem(MODE_KEY, mode) } catch { /* ignore */ } }, [mode])
 
-  // Installable on the phone (home-screen icon, standalone window); only while this page is mounted.
-  useEffect(() => {
-    const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/qa.webmanifest'
-    const theme = document.createElement('meta'); theme.name = 'theme-color'; theme.content = '#434A98'
-    const apple = document.createElement('meta'); apple.name = 'apple-mobile-web-app-capable'; apple.content = 'yes'
-    const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = '/qa/icon-192.png'
-    for (const el of [link, theme, apple, icon]) document.head.appendChild(el)
-    return () => { for (const el of [link, theme, apple, icon]) el.remove() }
-  }, [])
-
-  const handleLogout = () => { logout(); queryClient.clear(); navigate(`/${locale}/login`, { replace: true }) }
-  const goHome = () => { setCreditFromPrealert(null); setMode('home'); window.scrollTo(0, 0) }
+  const goHome = () => { setCreditFromPrealert(null); setMode('home'); scrollToTop() }
 
   const userName = Cookies.get('gsm_user_name') ?? ''
   const isAdmin = me.data?.groups.includes('admin') ?? false
-  const whs: Whs | null = (me.data?.whs as Whs | null) ?? (isAdmin ? adminWhs : null)
+  // Inspectors: the warehouse of their db_ms.Users.Location, nothing to choose. Admins: their own
+  // Location by default, or the one they picked last (they may file for any warehouse).
+  const whs: Whs | null = (me.data?.whs as Whs | null) ?? (isAdmin ? (adminWhs ?? me.data?.default_whs ?? null) : null)
   const whsName = whs ? (t(`credits.whs.${whs}`, { defaultValue: whs })) : ''
+  const pickWhs = (code: Whs) => { setAdminWhs(code); setPickingWhs(false); try { localStorage.setItem(ADMIN_WHS_KEY, code) } catch { /* ignore */ } }
   const inspector = me.data?.name || userName
 
   let body: React.ReactNode
@@ -64,56 +53,53 @@ export default function QaPage() {
     body = <div className="flex flex-col gap-3"><Skeleton className="h-7 w-56" /><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /></div>
   } else if (me.isError) {
     body = <ErrorState error={me.error} onRetry={() => void me.refetch()} />
-  } else if (!whs) {
+  } else if (!whs || (isAdmin && pickingWhs)) {
     body = (
       <Card>
         <CardHeader>
           <CardTitle>{isAdmin ? t('qa.pickWarehouse') : t('qa.noRoleTitle')}</CardTitle>
           <CardDescription>{isAdmin ? t('qa.pickWarehouseHint') : t('qa.noRoleHint')}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {isAdmin && (
+        {isAdmin && (
+          <CardContent className="flex flex-col gap-4">
             <Field label={t('qa.whs')}>
               <Combobox
-                value={adminWhs ?? ''}
-                onChange={(v) => { const code = v as Whs; setAdminWhs(code); try { localStorage.setItem(ADMIN_WHS_KEY, code) } catch { /* ignore */ } }}
+                value={whs ?? ''}
+                onChange={(v) => pickWhs(v as Whs)}
                 placeholder={t('qa.chooseOption')}
                 emptyMessage={t('qa.noMatches')}
-                options={WAREHOUSES.map((w) => ({ value: w.code, label: w.code, description: t(`credits.whs.${w.code}`) }))}
+                options={WAREHOUSES.map((w) => ({ value: w.code, label: t(`credits.whs.${w.code}`, { defaultValue: w.name }) }))}
               />
             </Field>
-          )}
-          {isAdmin && <Button type="button" variant="outline" className="h-11" onClick={() => navigate(`/${locale}/dashboard/credits/dashboard`)}><LayoutDashboard /> {t('qa.openDashboard')}</Button>}
-          <Button type="button" variant="ghost" className="h-11" onClick={handleLogout}>{t('dashboard.logout')}</Button>
-        </CardContent>
+          </CardContent>
+        )}
       </Card>
     )
   } else if (mode === 'prealert') {
-    body = <PreAlertWizard whs={whs} whsName={whsName} inspector={inspector} onHome={goHome} onFileCredit={(id) => { setCreditFromPrealert(id); setMode('credit'); window.scrollTo(0, 0) }} />
+    body = <PreAlertWizard whs={whs} whsName={whsName} inspector={inspector} onHome={goHome} onFileCredit={(id) => { setCreditFromPrealert(id); setMode('credit'); scrollToTop() }} />
   } else if (mode === 'credit') {
     body = <CreditWizard key={creditFromPrealert ?? 'new'} whs={whs} whsName={whsName} inspector={inspector} startPrealertId={creditFromPrealert} onHome={goHome} />
   } else {
-    body = <QaHome whsName={whsName} isAdmin={isAdmin} onPick={(m) => { setCreditFromPrealert(null); setMode(m); window.scrollTo(0, 0) }} onDashboard={() => navigate(`/${locale}/dashboard/credits/dashboard`)} />
+    body = <QaHome whsName={whsName} onPick={(m) => { setCreditFromPrealert(null); setMode(m); scrollToTop() }} />
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header locale={locale} userName={userName} onLogout={handleLogout} />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-5 sm:px-6">
-        {whs && (
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant="secondary">{t('qa.whsChip')}: {whs} · {whsName}</Badge>
-            {isAdmin && <Badge variant="outline">{t('qa.adminTag')}</Badge>}
-            {mode !== 'home' && <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={goHome}>{t('qa.backHome')}</Button>}
-          </div>
-        )}
-        {body}
-      </main>
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col">
+      {whs && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Badge variant="secondary">{t('qa.whsChip')}: {whsName}</Badge>
+          {isAdmin && mode === 'home' && (
+            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => setPickingWhs(!pickingWhs)}>{t(pickingWhs ? 'qa.backHome' : 'qa.changeWarehouse')}</Button>
+          )}
+          {mode !== 'home' && <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={goHome}>{t('qa.backHome')}</Button>}
+        </div>
+      )}
+      {body}
     </div>
   )
 }
 
-function QaHome({ whsName, isAdmin, onPick, onDashboard }: { whsName: string; isAdmin: boolean; onPick: (m: 'prealert' | 'credit') => void; onDashboard: () => void }) {
+function QaHome({ whsName, onPick }: { whsName: string; onPick: (m: 'prealert' | 'credit') => void }) {
   const { t } = useTranslation()
   const open = useQuery({ queryKey: ['qa', 'prealerts', 'open'], queryFn: qaApi.openPrealerts })
   const count = open.data?.open ?? null
@@ -135,8 +121,6 @@ function QaHome({ whsName, isAdmin, onPick, onDashboard }: { whsName: string; is
           {count != null && count > 0 && <Badge variant="secondary" className="mt-1 w-fit">{count} {count === 1 ? t('qa.openPrealertOne') : t('qa.openPrealertMany')}</Badge>}
         </span>
       </button>
-      {isAdmin && <Button type="button" variant="ghost" className="h-11 self-start" onClick={onDashboard}><LayoutDashboard /> {t('qa.openDashboard')}</Button>}
-      <p className="text-xs text-muted-foreground">{t('qa.installHint')}</p>
     </div>
   )
 }

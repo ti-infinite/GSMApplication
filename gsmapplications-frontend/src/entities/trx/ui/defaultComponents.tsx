@@ -513,7 +513,8 @@ function TrxTable({ node, ctx }: { node: ComponentNode; ctx: RuntimeCtx }) {
       const id = String(row[kf] ?? '')
       if (ctx.collection.has(id)) continue
       const qty = Number(row.qty)
-      if (row.qty == null || row.qty === '' || Number.isNaN(qty) || qty === 0) continue
+      const isMissing = row.qty == null || row.qty === '' || Number.isNaN(qty)
+      if (isMissing || (qty === 0 && !qtyField?.allowZeroQty)) continue
       if (qtyField && overMax(qtyField, row)) continue
       ctx.collection.add(row)
     }

@@ -498,7 +498,7 @@
     "prepareInvoice": "Preparar factura",
     "confirmInvoice": "Confirmar factura",
     "total": "Total",
-    "productTotal": "Total",
+    "productTotal": "Subtotal",
     "transaction": "Transacción",
     "createFailed": "No se pudo crear la transacción",
     "created_one": "{{label}} {{doc}} creado ({{count}} producto)",
@@ -595,6 +595,7 @@
     "view": "Visualizar",
     "downloadPdf": "Descargar PDF",
     "downloadExcel": "Descargar Excel",
+    "total": "Total",
     "noResults": "No hay transacciones para este tipo.",
     "pickFiltersNoType": "Selecciona centro de costo y rango de fechas para ver resultados."
   },

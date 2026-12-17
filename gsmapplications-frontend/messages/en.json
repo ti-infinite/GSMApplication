@@ -499,7 +499,7 @@
     "prepareInvoice": "Prepare invoice",
     "confirmInvoice": "Confirm invoice",
     "total": "Total",
-    "productTotal": "Total",
+    "productTotal": "Subtotal",
     "transaction": "Transaction",
     "createFailed": "Couldn't create the transaction",
     "created_one": "{{label}} {{doc}} created ({{count}} product)",
@@ -596,6 +596,7 @@
     "view": "View",
     "downloadPdf": "Download PDF",
     "downloadExcel": "Download Excel",
+    "total": "Total",
     "noResults": "No transactions for this type.",
     "pickFiltersNoType": "Select a cost center and date range to see results."
   },
